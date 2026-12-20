@@ -4,10 +4,15 @@ on:
   push:
     branches:
       - v1-propia
+      - ui-agildesk-dark
     paths-ignore:
       - "docs/**"
       - "README.md"
   workflow_dispatch:
+
+concurrency:
+  group: agildesk-windows-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
