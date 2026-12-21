@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -3852,49 +3852,57 @@ Future<String?> _resolveLogoAsset(Brightness brightness) async {
   return null;
 }
 
-class _Logo extends StatefulWidget {
+class _Logo extends StatelessWidget {
   const _Logo();
 
   @override
-  State<_Logo> createState() => _LogoState();
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 28,
+      height: 28,
+      child: CustomPaint(painter: _AgilDeskSquaresPainter()),
+    );
+  }
 }
 
-class _LogoState extends State<_Logo> {
-  final Map<Brightness, Future<String?>> _logoFutures = {};
+class _AgilDeskSquaresPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width;
+    final sq = s * 0.56;
+    final r = Radius.circular(s * 0.14);
 
-  Future<String?> _logoFutureFor(Brightness brightness) {
-    return _logoFutures.putIfAbsent(
-      brightness,
-      () => _resolveLogoAsset(brightness),
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromLTWH(s * 0.08, s * 0.08, sq, sq), r),
+      Paint()..color = const Color(0xFF6366F1),
     );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromLTWH(s * 0.36, s * 0.36, sq, sq), r),
+      Paint()..color = const Color(0xFF4338CA),
+    );
+
+    final interLeft = s * 0.36;
+    final interTop = s * 0.36;
+    final interSize = s * 0.28;
+    final interRect = Rect.fromLTWH(interLeft, interTop, interSize, interSize);
+
+    canvas.save();
+    canvas.clipRRect(RRect.fromRectAndRadius(interRect, Radius.circular(s * 0.05)));
+    canvas.drawRect(interRect, Paint()..color = Colors.white);
+    canvas.drawLine(
+      Offset(interLeft + interSize * 0.12, interTop + interSize * 0.12),
+      Offset(interLeft + interSize * 0.88, interTop + interSize * 0.88),
+      Paint()
+        ..color = const Color(0xFF4338CA)
+        ..strokeWidth = s * 0.09
+        ..strokeCap = StrokeCap.square,
+    );
+    canvas.restore();
   }
 
   @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<String?>(
-      future: _logoFutureFor(Theme.of(context).brightness),
-      builder: (BuildContext context, AsyncSnapshot<String?> snapshot) {
-        final asset = snapshot.data;
-        if (asset != null) {
-          final image = Image.asset(
-            asset,
-            fit: BoxFit.contain,
-            errorBuilder: (ctx, error, stackTrace) {
-              return Container();
-            },
-          );
-          return Container(
-            constraints: BoxConstraints(maxWidth: 300, maxHeight: 60),
-            child: image,
-          ).marginOnly(left: 12, right: 12, top: 12);
-        }
-        return const Offstage();
-      },
-    );
-  }
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
-
-// max 300 x 60
 Widget loadLogo() => const _Logo();
 
 Widget loadIcon(double size) {
