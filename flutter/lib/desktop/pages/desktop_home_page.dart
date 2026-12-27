@@ -60,31 +60,26 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   Widget build(BuildContext context) {
     super.build(context);
     final model = gFFI.serverModel;
-    return ValueListenableBuilder<String>(
-      valueListenable: model.id,
-      builder: (context, idValue, _) {
-        return ValueListenableBuilder<String>(
-          valueListenable: model.password,
-          builder: (context, passValue, _) {
-            return AgilDeskHomeView(
-              localId: idValue.isEmpty ? '--- --- ---' : idValue,
-              tempPassword: passValue.isEmpty ? '------' : passValue,
-              statusText: 'Listo para conectar',
-              onConnectRemoteId: (remoteId) {
-                final clean = remoteId.trim();
-                if (clean.isNotEmpty) {
-                  connect(context, clean);
-                }
-              },
-              onCopyPassword: () {
-                bind.mainSetClipboard(passValue);
-              },
-              onRefreshPassword: () {
-                bind.mainUpdateTemporaryPassword();
-              },
-            );
-          },
-        );
+    final localId = bind.mainGetMyIdSync();
+    final passValue = model.verificationMethod == kUsePermanentPassword
+        ? model.password
+        : (model.currentTemporaryPassword ?? model.password ?? '');
+
+    return AgilDeskHomeView(
+      localId: localId.isEmpty ? '--- --- ---' : localId,
+      tempPassword: passValue.toString().isEmpty ? '------' : passValue.toString(),
+      statusText: 'Listo para conectar',
+      onConnectRemoteId: (remoteId) {
+        final clean = remoteId.trim();
+        if (clean.isNotEmpty) {
+          connect(context, clean);
+        }
+      },
+      onCopyPassword: () {
+        Clipboard.setData(ClipboardData(text: passValue.toString()));
+      },
+      onRefreshPassword: () {
+        bind.mainUpdateTemporaryPassword();
       },
     );
   }
