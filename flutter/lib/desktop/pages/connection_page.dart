@@ -1,4 +1,4 @@
-// main window right pane
+﻿// main window right pane
 
 import 'dart:async';
 import 'dart:convert';
@@ -316,7 +316,18 @@ class _ConnectionPageState extends State<ConnectionPage>
             ).marginOnly(top: 22),
             SizedBox(height: 12),
             Divider().paddingOnly(right: 12),
-            Expanded(child: PeerTabPage()),
+            Expanded(
+              child: ValueListenableBuilder<TextEditingValue>(
+                valueListenable: _idController,
+                builder: (context, value, _) {
+                  final hasTargetId = value.text.trim().isNotEmpty;
+                  if (!hasTargetId) {
+                    return const SizedBox.shrink();
+                  }
+                  return const PeerTabPage();
+                },
+              ),
+            ),
           ],
         ).paddingOnly(left: 12.0)),
         if (!isOutgoingOnly) const Divider(height: 1),
